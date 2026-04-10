@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán - BIDA CUE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --secondary: #fbbf24;
+            --secondary-hover: #f59e0b;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        body {
+            background: #ffffff;
+            color: var(--gray-800);
+        }
+
+        /* Top bar */
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .hotline {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hotline i {
+            color: var(--secondary);
+        }
+
+        .hours {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Header chính */
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo a {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        .slogan {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-top: 0.2rem;
+            letter-spacing: 1px;
+        }
+
+        .search-box {
+            flex: 1 1 300px;
+            max-width: 500px;
+            display: flex;
+            border: 1px solid var(--gray-200);
+            border-radius: 40px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 0.8rem 1.2rem;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .search-box button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 1.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        .search-box button:hover {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .login-link a {
+            color: var(--gray-700);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            background: var(--gray-100);
+            transition: 0.2s;
+        }
+
+        .login-link a:hover {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        .cart a {
+            color: white;
+            text-decoration: none;
+            background: var(--primary);
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .cart a:hover {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        .cart-count {
+            background: var(--secondary);
+            color: var(--primary);
+            border-radius: 20px;
+            padding: 0.1rem 0.6rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        /* Menu chính */
+        .main-nav {
+            background: white;
+            border-top: 1px solid var(--gray-200);
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0 2rem;
+        }
+
+        .nav-menu {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+            gap: 0.2rem;
+            justify-content: center;
+        }
+
+        .nav-menu li a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: var(--gray-700);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: 0.2s;
+            border-radius: 40px;
+        }
+
+        .nav-menu li a:hover {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        /* Main checkout */
+        .main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .checkout-container {
+            background: white;
+            border-radius: 32px;
+            padding: 2rem;
+            box-shadow: 0 20px 35px -8px rgba(0,0,0,0.05);
+            border: 1px solid var(--gray-200);
+        }
+
+        .checkout-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkout-title i {
+            color: var(--secondary);
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 2rem;
+        }
+
+        /* Form thông tin */
+        .form-section {
+            background: var(--gray-50);
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        /* Giỏ hàng tóm tắt */
+        .order-summary {
+            background: var(--gray-50);
+            border-radius: 24px;
+            padding: 1.5rem;
+            border: 1px solid var(--gray-200);
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .cart-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+            padding-right: 0.5rem;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .item-name {
+            font-weight: 500;
+            flex: 2;
+        }
+
+        .item-qty {
+            color: var(--gray-500);
+            margin: 0 1rem;
+        }
+
+        .item-price {
+            font-weight: 600;
+            color: var(--danger);
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-top: 1px solid var(--gray-200);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .total-price {
+            color: var(--danger);
+            font-size: 1.5rem;
+        }
+
+        .payment-methods {
+            margin: 1.5rem 0;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.8rem;
+            padding: 0.8rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .payment-option.selected {
+            border-color: var(--secondary);
+            background: rgba(251, 191, 36, 0.05);
+        }
+
+        .payment-option input[type="radio"] {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+
+        .bank-info {
+            background: var(--gray-100);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .bank-info.show {
+            display: block;
+        }
+
+        .bank-info p {
+            margin: 0.5rem 0;
+            font-size: 0.95rem;
+        }
+
+        .bank-info strong {
+            color: var(--primary);
+        }
+
+        .btn-checkout {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.2s;
+            margin-top: 1rem;
+        }
+
+        .btn-checkout:hover {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+
+        .btn-back {
+            background: var(--gray-200);
+            color: var(--gray-700);
+            border: none;
+            border-radius: 60px;
+            padding: 0.8rem 1.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .error-message {
+            color: var(--danger);
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .success-message {
+            color: var(--success);
+            text-align: center;
+            padding: 2rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary);
+            color: var(--gray-300);
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-col h4 {
+            color: white;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-col a {
+            color: var(--gray-400);
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .footer-col a:hover {
+            color: var(--secondary);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--gray-700);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .top-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .nav-menu {
+                flex-direction: column;
+                align-items: center;
+            }
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top bar -->
+    <div class="top-bar">
+        <div class="hotline">
+            <i class="fas fa-phone-alt"></i> Tư vấn mua hàng: <strong>0777.665.888</strong>
+        </div>
+        <div class="hours">
+            <i class="far fa-clock"></i> Giờ làm việc: 8:00 - 22:00 hàng ngày
+        </div>
+    </div>
+
+    <!-- Header chính -->
+    <header class="header">
+        <div class="logo">
+            <a href="/">BIDA<span>CUE</span></a>
+            <div class="slogan">NÂNG TẦM ĐẲNG CẤP BI-A</div>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Tìm gậy bida, phụ kiện...">
+            <button id="searchBtn"><i class="fas fa-search"></i></button>
+        </div>
+        <div class="header-actions">
+            <div class="login-link" id="loginLinkContainer">
+                <a href="/static/login.html" id="loginLink"><i class="fas fa-user"></i> Đăng nhập</a>
+            </div>
+            <div class="cart">
+                <a href="/static/cart.html">
+                    <i class="fas fa-shopping-cart"></i> Giỏ hàng
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Menu chính -->
+    <nav class="main-nav">
+        <ul class="nav-menu">
+            <li><a href="/">TRANG CHỦ</a></li>
+            <li><a href="#">CƠ LÔ - POOL CUES</a></li>
+            <li><a href="#">CƠ SỞ - CAROM</a></li>
+            <li><a href="#">NGON - SHAFTS</a></li>
+            <li><a href="#">PHỤ KIỆN</a></li>
+            <li><a href="#">BÀN BIDA</a></li>
+            <li><a href="#">DỊCH VỤ</a></li>
+            <li><a href="#">LIÊN HỆ</a></li>
+        </ul>
+    </nav>
+
+    <!-- Nội dung thanh toán -->
+    <main class="main">
+        <div class="checkout-container" id="checkoutContainer">
+            <h2 class="checkout-title"><i class="fas fa-credit-card"></i> Thanh toán đơn hàng</h2>
+            <div class="checkout-grid">
+                <!-- Form thông tin giao hàng -->
+                <div class="form-section">
+                    <h3>Thông tin giao hàng</h3>
+                    <form id="checkoutForm">
+                        <div class="form-group">
+                            <label>Họ tên người nhận</label>
+                            <input type="text" id="hoTen" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Số điện thoại</label>
+                            <input type="tel" id="sdt" required pattern="[0-9]{10,11}" placeholder="0123456789">
+                        </div>
+                        <div class="form-group">
+                            <label>Địa chỉ giao hàng</label>
+                            <input type="text" id="diaChi" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">
+                        </div>
+                        <div class="form-group">
+                            <label>Ghi chú (tùy chọn)</label>
+                            <textarea id="ghiChu" rows="3" placeholder="Ví dụ: Giao hàng giờ hành chính"></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tóm tắt đơn hàng -->
+                <div class="order-summary">
+                    <h3 class="summary-title">Đơn hàng của bạn</h3>
+                    <div class="cart-items" id="cartItems">
+                        <!-- JS sẽ render -->
+                    </div>
+                    <div class="summary-line">
+                        <span>Tạm tính</span>
+                        <span id="subtotal">0 ₫</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Phí vận chuyển</span>
+                        <span>Miễn phí</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Tổng cộng</span>
+                        <span class="total-price" id="total">0 ₫</span>
+                    </div>
+
+                    <div class="payment-methods">
+                        <h4>Phương thức thanh toán</h4>
+                        <label class="payment-option selected" id="codOption">
+                            <input type="radio" name="payment" value="COD" checked> Thanh toán khi nhận hàng (COD)
+                        </label>
+                        <label class="payment-option" id="transferOption">
+                            <input type="radio" name="payment" value="Chuyển khoản"> Chuyển khoản ngân hàng
+                        </label>
+                    </div>
+
+                    <!-- Thông tin chuyển khoản (hiện khi chọn chuyển khoản) -->
+                    <div class="bank-info" id="bankInfo">
+                        <p><strong>Ngân hàng Vietcombank</strong></p>
+                        <p>Số tài khoản: <strong>0123 4567 8901</strong></p>
+                        <p>Chủ tài khoản: <strong>CÔNG TY TNHH BIDA CUE</strong></p>
+                        <p>Nội dung chuyển khoản: <strong>Mã đơn hàng (sẽ có sau khi đặt)</strong></p>
+                        <p style="color: var(--danger);">* Sau khi chuyển khoản, vui lòng chờ xác nhận từ admin.</p>
+                    </div>
+
+                    <button class="btn-checkout" id="confirmCheckout"><i class="fas fa-check"></i> Xác nhận đặt hàng</button>
+                    <a href="/static/cart.html" class="btn-back"><i class="fas fa-arrow-left"></i> Quay lại giỏ hàng</a>
+                    <div id="checkoutError" class="error-message"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-col">
+                <h4>VỀ CHÚNG TÔI</h4>
+                <ul>
+                    <li><a href="#">Giới thiệu</a></li>
+                    <li><a href="#">Tuyển dụng</a></li>
+                    <li><a href="#">Tin tức</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>CHÍNH SÁCH</h4>
+                <ul>
+                    <li><a href="#">Chính sách mua hàng</a></li>
+                    <li><a href="#">Chính sách vận chuyển</a></li>
+                    <li><a href="#">Chính sách bảo hành</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>HỖ TRỢ</h4>
+                <ul>
+                    <li><a href="#">Hướng dẫn chọn gậy</a></li>
+                    <li><a href="#">Hướng dẫn thanh toán</a></li>
+                    <li><a href="#">Câu hỏi thường gặp</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>LIÊN HỆ</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> 0777.665.888</li>
+                    <li><i class="fas fa-envelope"></i> info@bidacue.vn</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Hà Nội, Hải Phòng, HCM</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2025 BIDA CUE. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:5000/api';
+
+        // Format tiền
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        // Lấy giỏ hàng từ localStorage
+        function getCart() {
+            return JSON.parse(localStorage.getItem('cart')) || [];
+        }
+
+        // Cập nhật số lượng giỏ hàng trên icon
+        function updateCartCount() {
+            const cart = getCart();
+            const total = cart.reduce((sum, item) => sum + item.soLuong, 0);
+            document.getElementById('cartCount').innerText = total;
+        }
+
+        // Hiển thị tóm tắt giỏ hàng
+        function renderOrderSummary() {
+            const cart = getCart();
+            const cartItemsDiv = document.getElementById('cartItems');
+            const subtotalSpan = document.getElementById('subtotal');
+            const totalSpan = document.getElementById('total');
+
+            if (cart.length === 0) {
+                // Nếu giỏ trống, chuyển về trang chủ
+                window.location.href = '/';
+                return;
+            }
+
+            let html = '';
+            let subtotal = 0;
+            cart.forEach(item => {
+                subtotal += item.GiaBan * item.soLuong;
+                html += `
+                    <div class="cart-item">
+                        <span class="item-name">${item.TenSanPham}</span>
+                        <span class="item-qty">x${item.soLuong}</span>
+                        <span class="item-price">${formatCurrency(item.GiaBan * item.soLuong)}</span>
+                    </div>
+                `;
+            });
+            cartItemsDiv.innerHTML = html;
+            subtotalSpan.innerText = formatCurrency(subtotal);
+            totalSpan.innerText = formatCurrency(subtotal);
+        }
+
+        // Kiểm tra đăng nhập
+        async function checkLoginStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/check-auth`, { credentials: 'include' });
+                if (res.ok) {
+                    const data = await res.json();
+                    const loginLink = document.getElementById('loginLink');
+                    loginLink.innerHTML = `<i class="fas fa-user-cog"></i> ${data.fullname || data.username}`;
+                    loginLink.href = data.role === 'Quản trị' ? '/static/admin.html' : '#';
+                } else {
+                    // Không đăng nhập
+                    const loginLink = document.getElementById('loginLink');
+                    loginLink.innerHTML = '<i class="fas fa-user"></i> Đăng nhập';
+                    loginLink.href = '/static/login.html';
+                }
+            } catch (error) {
+                console.error('Lỗi kiểm tra đăng nhập:', error);
+            }
+        }
+
+        // Xử lý hiển thị thông tin chuyển khoản khi chọn phương thức
+        const codOption = document.getElementById('codOption');
+        const transferOption = document.getElementById('transferOption');
+        const bankInfo = document.getElementById('bankInfo');
+
+        codOption.addEventListener('click', () => {
+            codOption.classList.add('selected');
+            transferOption.classList.remove('selected');
+            document.querySelector('input[name="payment"][value="COD"]').checked = true;
+            bankInfo.classList.remove('show');
+        });
+
+        transferOption.addEventListener('click', () => {
+            transferOption.classList.add('selected');
+            codOption.classList.remove('selected');
+            document.querySelector('input[name="payment"][value="Chuyển khoản"]').checked = true;
+            bankInfo.classList.add('show');
+        });
+
+        // Xử lý thanh toán
+        document.getElementById('confirmCheckout').addEventListener('click', async () => {
+            const hoTen = document.getElementById('hoTen').value.trim();
+            const sdt = document.getElementById('sdt').value.trim();
+            const diaChi = document.getElementById('diaChi').value.trim();
+            const ghiChu = document.getElementById('ghiChu').value.trim();
+            const phuongThuc = document.querySelector('input[name="payment"]:checked').value;
+
+            // Kiểm tra form
+            if (!hoTen || !sdt || !diaChi) {
+                document.getElementById('checkoutError').innerText = 'Vui lòng điền đầy đủ thông tin giao hàng.';
+                return;
+            }
+            if (!/^\d{10,11}$/.test(sdt)) {
+                document.getElementById('checkoutError').innerText = 'Số điện thoại không hợp lệ.';
+                return;
+            }
+
+            const cart = getCart();
+            if (cart.length === 0) {
+                document.getElementById('checkoutError').innerText = 'Giỏ hàng trống.';
+                return;
+            }
+
+            // Lấy thông tin người dùng (nếu đã đăng nhập)
+            let maND = null;
+            try {
+                const res = await fetch(`${API_BASE}/check-auth`, { credentials: 'include' });
+                if (res.ok) {
+                    const data = await res.json();
+                    maND = data.user_id;
+                }
+            } catch (error) {
+                // Không đăng nhập, maND vẫn là null
+            }
+
+            // Chuẩn bị dữ liệu gửi lên server
+            const orderData = {
+                cart: cart.map(item => ({
+                    MaSP: item.MaSP,
+                    SoLuong: item.soLuong,
+                    GiaBan: item.GiaBan
+                })),
+                diaChi: diaChi,
+                sdt: sdt,
+                ghiChu: ghiChu,
+                phuongThuc: phuongThuc,
+                maND: maND
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/checkout`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(orderData)
+                });
+                const result = await response.json();
+                if (response.ok && result.success) {
+                    // Xóa giỏ hàng
+                    localStorage.removeItem('cart');
+                    updateCartCount();
+                    // Hiển thị thông báo thành công
+                    document.getElementById('checkoutContainer').innerHTML = `
+                        <div class="success-message">
+                            <i class="fas fa-check-circle" style="font-size: 4rem; color: var(--success);"></i>
+                            <h2 style="margin: 1rem 0;">Đặt hàng thành công!</h2>
+                            <p>Mã đơn hàng của bạn là: <strong>#${result.maDH}</strong></p>
+                            <p>${phuongThuc === 'Chuyển khoản' ? 'Vui lòng chuyển khoản theo thông tin dưới đây:' : 'Chúng tôi sẽ liên hệ sớm nhất để xác nhận đơn hàng.'}</p>
+                            ${phuongThuc === 'Chuyển khoản' ? `
+                                <div style="background: var(--gray-100); padding: 1rem; border-radius: 16px; margin: 1rem 0; text-align: left;">
+                                    <p><strong>Ngân hàng Vietcombank</strong></p>
+                                    <p>Số tài khoản: <strong>0123 4567 8901</strong></p>
+                                    <p>Chủ tài khoản: <strong>CÔNG TY TNHH BIDA CUE</strong></p>
+                                    <p>Nội dung: <strong>DH${result.maDH}</strong></p>
+                                </div>
+                            ` : ''}
+                            <a href="/" style="display: inline-block; margin-top: 2rem; background: var(--primary); color: white; padding: 1rem 2rem; border-radius: 40px; text-decoration: none;">Tiếp tục mua sắm</a>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('checkoutError').innerText = result.error || 'Có lỗi xảy ra, vui lòng thử lại.';
+                }
+            } catch (error) {
+                document.getElementById('checkoutError').innerText = 'Lỗi kết nối server.';
+                console.error(error);
+            }
+        });
+
+        // Tìm kiếm
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            const keyword = document.getElementById('searchInput').value.trim();
+            if (keyword) {
+                window.location.href = `/?search=${encodeURIComponent(keyword)}`;
+            } else {
+                window.location.href = '/';
+            }
+        });
+
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('searchBtn').click();
+            }
+        });
+
+        // Khởi tạo
+        window.onload = () => {
+            renderOrderSummary();
+            updateCartCount();
+            checkLoginStatus();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản trị - BIDA CUE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Giữ nguyên CSS như trước */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        :root {
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --secondary: #fbbf24;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success: #10b981;
+            --info: #3b82f6;
+        }
+        body {
+            background: var(--gray-100);
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            transition: width 0.3s;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--gray-700);
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; white-space: nowrap; }
+        .logo span { color: var(--secondary); }
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: var(--gray-400);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+        }
+        .toggle-btn:hover { background: var(--gray-700); color: white; }
+        .sidebar-menu { padding: 1rem 0; }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            margin: 0.2rem 0.8rem;
+            border-radius: 12px;
+            color: var(--gray-300);
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .menu-item i { font-size: 1.2rem; min-width: 2rem; text-align: center; }
+        .menu-item span { margin-left: 0.8rem; }
+        .menu-item:hover { background: var(--primary-light); color: white; }
+        .menu-item.active { background: var(--secondary); color: var(--primary); font-weight: 500; }
+        .sidebar.collapsed .menu-item span { display: none; }
+        .sidebar.collapsed .logo { display: none; }
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-x: auto;
+            background: var(--gray-100);
+        }
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title { font-size: 2rem; font-weight: 600; color: var(--gray-900); }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .user-name { font-weight: 500; color: var(--gray-700); }
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .logout-btn:hover { background: var(--danger-hover); }
+        .section { display: none; }
+        .section.active { display: block; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid var(--gray-200);
+        }
+        .stat-title { color: var(--gray-500); font-size: 0.9rem; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .stat-value { font-size: 2.5rem; font-weight: 700; color: var(--gray-900); }
+        .chart-container {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            border: 1px solid var(--gray-200);
+            margin-top: 1.5rem;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .search-box {
+            display: flex;
+            background: white;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            flex: 1 1 300px;
+            max-width: 400px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 0.7rem 1.2rem;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+        }
+        .search-box button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 1.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .search-box button:hover { background: var(--secondary); color: var(--primary); }
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-add:hover { background: var(--secondary); color: var(--primary); }
+        .table-container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            overflow: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        th {
+            background: var(--gray-50);
+            padding: 1.2rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray-600);
+            border-bottom: 2px solid var(--gray-200);
+        }
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-200);
+            color: var(--gray-700);
+        }
+        tr:hover td { background: var(--gray-50); }
+        .product-img {
+            width: 60px;
+            height: 60px;
+            background: var(--gray-100);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        .product-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+        .actions { display: flex; gap: 0.5rem; }
+        .btn-icon {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .btn-icon.edit { color: var(--info); }
+        .btn-icon.edit:hover { background: #dbeafe; }
+        .btn-icon.delete { color: var(--danger); }
+        .btn-icon.delete:hover { background: #fee2e2; }
+        .btn-icon.view { color: var(--success); }
+        .btn-icon.view:hover { background: #d1fae5; }
+        .btn-icon.update { color: var(--secondary); }
+        .btn-icon.update:hover { background: #fef3c7; }
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        .page-btn {
+            background: white;
+            border: 1px solid var(--gray-200);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            backdrop-filter: blur(4px);
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--gray-900); }
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; font-weight: 500; margin-bottom: 0.5rem; color: var(--gray-700); }
+        input, textarea, select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--secondary); }
+        .modal-actions { display: flex; gap: 1rem; margin-top: 2rem; }
+        .btn-save {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 2;
+        }
+        .btn-cancel {
+            background: var(--gray-200);
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+        .loading { text-align: center; padding: 2rem; color: var(--gray-500); }
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-confirmed { background: #dbeafe; color: #1e40af; }
+        .status-shipping { background: #e0f2fe; color: #0369a1; }
+        .status-delivered { background: #d1fae5; color: #065f46; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+        @media (max-width: 768px) {
+            .sidebar { position: fixed; z-index: 100; left: -280px; transition: left 0.3s; }
+            .sidebar.mobile-open { left: 0; }
+            .main-content { padding: 1rem; }
+            .content-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">BIDA<span>CUE</span></div>
+            <button class="toggle-btn" id="toggleSidebar"><i class="fas fa-chevron-left"></i></button>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-item active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></div>
+            <div class="menu-item" data-section="products"><i class="fas fa-cube"></i><span>Sản phẩm</span></div>
+            <div class="menu-item" data-section="categories"><i class="fas fa-tags"></i><span>Danh mục</span></div>
+            <div class="menu-item" data-section="users"><i class="fas fa-users"></i><span>Người dùng</span></div>
+            <div class="menu-item" data-section="orders"><i class="fas fa-shopping-cart"></i><span>Đơn hàng</span></div>
+            <div class="menu-item" data-section="reports"><i class="fas fa-chart-bar"></i><span>Thống kê</span></div>
+            <div class="menu-item" data-section="settings"><i class="fas fa-cog"></i><span>Cài đặt</span></div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="content-header">
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <div class="user-info"><span class="user-name" id="usernameDisplay">Admin</span><button class="logout-btn" id="logoutBtn">Đăng xuất</button></div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-title">Tổng đơn hàng</div><div class="stat-value" id="totalOrders">0</div></div>
+                <div class="stat-card"><div class="stat-title">Doanh thu (đã giao)</div><div class="stat-value" id="totalRevenue">0 ₫</div></div>
+                <div class="stat-card"><div class="stat-title">Sản phẩm</div><div class="stat-value" id="totalProducts">0</div></div>
+                <div class="stat-card"><div class="stat-title">Người dùng</div><div class="stat-value" id="totalUsers">0</div></div>
+            </div>
+            <div class="chart-container"><canvas id="revenueChart"></canvas></div>
+        </div>
+
+        <!-- Products Section -->
+        <div id="products-section" class="section">
+            <div class="toolbar">
+                <div class="search-box"><input type="text" id="productSearch" placeholder="Tìm sản phẩm..."><button id="productSearchBtn"><i class="fas fa-search"></i></button></div>
+                <button class="btn-add" id="addProductBtn"><i class="fas fa-plus"></i> Thêm sản phẩm</button>
+            </div>
+            <div class="table-container">
+                 <table>
+                    <thead> <tr><th>ID</th><th>Hình ảnh</th><th>Tên sản phẩm</th><th>Giá bán</th><th>Tồn kho</th><th>Danh mục</th><th>Thao tác</th></tr> </thead>
+                    <tbody id="productTableBody"><tr><td colspan="7" class="loading">Đang tải...</td></tr></tbody>
+                 </table>
+            </div>
+            <div class="pagination" id="productPagination"></div>
+        </div>
+
+        <!-- Categories Section -->
+        <div id="categories-section" class="section">
+            <div class="toolbar"><button class="btn-add" id="addCategoryBtn"><i class="fas fa-plus"></i> Thêm danh mục</button></div>
+            <div class="table-container"><table><thead><tr><th>ID</th><th>Tên danh mục</th><th>Thao tác</th></tr></thead><tbody id="categoryTableBody"><tr><td colspan="3" class="loading">Đang tải...</td></tr></tbody></table></div>
+        </div>
+
+        <!-- Users Section -->
+        <div id="users-section" class="section">
+            <div class="toolbar"><button class="btn-add" id="addUserBtn"><i class="fas fa-plus"></i> Thêm người dùng</button></div>
+            <div class="table-container"><table><thead><tr><th>ID</th><th>Tên đăng nhập</th><th>Họ tên</th><th>Email</th><th>SĐT</th><th>Vai trò</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="userTableBody"><tr><td colspan="8" class="loading">Đang tải...</td></tr></tbody></table></div>
+        </div>
+
+        <!-- Orders Section -->
+        <div id="orders-section" class="section">
+            <div class="toolbar">
+                <select id="orderStatusFilter">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="Chờ xác nhận">Chờ xác nhận</option>
+                    <option value="Đã xác nhận">Đã xác nhận</option>
+                    <option value="Đang giao">Đang giao</option>
+                    <option value="Đã giao">Đã giao</option>
+                    <option value="Đã hủy">Đã hủy</option>
+                </select>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Mã ĐH</th><th>Ngày đặt</th><th>Khách hàng</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    <tbody id="orderTableBody"><tr><td colspan="7" class="loading">Đang tải...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reports-section" class="section">
+            <div class="stats-grid"><div class="stat-card"><div class="stat-title">Tổng đơn hàng</div><div class="stat-value" id="reportTotalOrders">0</div></div><div class="stat-card"><div class="stat-title">Doanh thu</div><div class="stat-value" id="reportTotalRevenue">0 ₫</div></div></div>
+            <div class="chart-container"><canvas id="reportChart"></canvas></div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings-section" class="section">
+            <div class="table-container" style="padding:2rem"><h3 style="margin-bottom:1.5rem">Cài đặt chung</h3>
+                <div class="form-group"><label>Tên cửa hàng</label><input type="text" id="storeName" value="BIDA CUE"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="storeEmail" value="info@bidacue.vn"></div>
+                <div class="form-group"><label>Hotline</label><input type="text" id="storeHotline" value="0777.665.888"></div>
+                <div class="form-group"><label>Địa chỉ</label><textarea id="storeAddress" rows="3">Số 9, Nam Từ Liêm, Hà Nội</textarea></div>
+                <button class="btn-save" id="saveSettingsBtn" style="width:auto; padding:0.8rem 3rem;">Lưu cài đặt</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div class="modal" id="productModal"><div class="modal-content"><h3 class="modal-title" id="productModalTitle">Thêm sản phẩm</h3><form id="productForm"><input type="hidden" id="productId"><div class="form-group"><label>Tên sản phẩm</label><input type="text" id="productName" required></div><div class="form-group"><label>Giá bán (VNĐ)</label><input type="number" id="productPrice" required></div><div class="form-group"><label>Số lượng tồn</label><input type="number" id="productStock" required></div><div class="form-group"><label>Hình ảnh (URL)</label><input type="text" id="productImage" placeholder="https://..."></div><div class="form-group"><label>Mô tả</label><textarea id="productDesc" rows="3"></textarea></div><div class="form-group"><label>Danh mục</label><select id="productCategory" required><option value="">Chọn danh mục</option></select></div><div class="modal-actions"><button type="button" class="btn-cancel" id="cancelProductModal">Hủy</button><button type="submit" class="btn-save">Lưu</button></div></form></div></div>
+    <div class="modal" id="categoryModal"><div class="modal-content"><h3 class="modal-title" id="categoryModalTitle">Thêm danh mục</h3><form id="categoryForm"><input type="hidden" id="categoryId"><div class="form-group"><label>Tên danh mục</label><input type="text" id="categoryName" required></div><div class="modal-actions"><button type="button" class="btn-cancel" id="cancelCategoryModal">Hủy</button><button type="submit" class="btn-save">Lưu</button></div></form></div></div>
+    <div class="modal" id="userModal"><div class="modal-content"><h3 class="modal-title" id="userModalTitle">Thêm người dùng</h3><form id="userForm"><input type="hidden" id="userId"><div class="form-group"><label>Tên đăng nhập</label><input type="text" id="userUsername" required></div><div class="form-group"><label>Mật khẩu (để trống nếu không đổi)</label><input type="password" id="userPassword"></div><div class="form-group"><label>Họ tên</label><input type="text" id="userFullname" required></div><div class="form-group"><label>Email</label><input type="email" id="userEmail" required></div><div class="form-group"><label>Số điện thoại</label><input type="text" id="userPhone"></div><div class="form-group"><label>Địa chỉ</label><textarea id="userAddress" rows="2"></textarea></div><div class="form-group"><label>Vai trò</label><select id="userRole"><option value="Khách hàng">Khách hàng</option><option value="Quản trị">Quản trị</option></select></div><div class="form-group"><label>Trạng thái</label><select id="userStatus"><option value="1">Hoạt động</option><option value="0">Khóa</option></select></div><div class="modal-actions"><button type="button" class="btn-cancel" id="cancelUserModal">Hủy</button><button type="submit" class="btn-save">Lưu</button></div></form></div></div>
+    <div class="modal" id="orderDetailModal"><div class="modal-content"><h3 class="modal-title">Chi tiết đơn hàng #<span id="orderDetailId"></span></h3><div id="orderDetailContent"></div><div class="form-group"><label>Cập nhật trạng thái</label><select id="orderStatusUpdate"><option value="Chờ xác nhận">Chờ xác nhận</option><option value="Đã xác nhận">Đã xác nhận</option><option value="Đang giao">Đang giao</option><option value="Đã giao">Đã giao</option><option value="Đã hủy">Đã hủy</option></select></div><div class="modal-actions"><button type="button" class="btn-cancel" id="cancelOrderModal">Đóng</button><button type="button" class="btn-save" id="updateOrderStatusBtn">Cập nhật</button></div></div></div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:5000/api';
+        let currentProductPage = 1;
+        const itemsPerPage = 5;
+        let categories = [];
+        let allProducts = [];
+        let allOrders = [];
+
+        // ==================== AUTH ====================
+        async function checkAuth() {
+            try {
+                const res = await fetch(`${API_BASE}/check-auth`, { credentials: 'include' });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                if (data.role !== 'Quản trị') throw new Error();
+                document.getElementById('usernameDisplay').innerText = data.fullname || data.username;
+            } catch (error) {
+                window.location.href = '/static/login.html';
+            }
+        }
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch(`${API_BASE}/logout`, { method: 'POST', credentials: 'include' });
+            window.location.href = '/static/login.html';
+        });
+
+        // ==================== SIDEBAR TOGGLE ====================
+        const sidebar = document.getElementById('sidebar');
+        document.getElementById('toggleSidebar').addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            const icon = document.querySelector('#toggleSidebar i');
+            if (sidebar.classList.contains('collapsed')) {
+                icon.classList.remove('fa-chevron-left');
+                icon.classList.add('fa-chevron-right');
+            } else {
+                icon.classList.remove('fa-chevron-right');
+                icon.classList.add('fa-chevron-left');
+            }
+        });
+
+        // ==================== CHUYỂN TAB ====================
+        const menuItems = document.querySelectorAll('.menu-item');
+        const sections = document.querySelectorAll('.section');
+        const pageTitle = document.getElementById('pageTitle');
+        function switchSection(sectionId) {
+            sections.forEach(s => s.classList.remove('active'));
+            document.getElementById(`${sectionId}-section`).classList.add('active');
+            menuItems.forEach(item => item.classList.remove('active'));
+            document.querySelector(`.menu-item[data-section="${sectionId}"]`).classList.add('active');
+            pageTitle.innerText = document.querySelector(`.menu-item[data-section="${sectionId}"] span`).innerText;
+            if (sectionId === 'dashboard') loadDashboard();
+            if (sectionId === 'products') loadProducts();
+            if (sectionId === 'categories') loadCategories();
+            if (sectionId === 'users') loadUsers();
+            if (sectionId === 'orders') loadOrders();
+            if (sectionId === 'reports') loadReports();
+            if (sectionId === 'settings') loadSettings();
+        }
+        menuItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                switchSection(item.dataset.section);
+            });
+        });
+
+        // ==================== HELPER ====================
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+        function formatDate(dateStr) {
+            return new Date(dateStr).toLocaleString('vi-VN');
+        }
+
+        // ==================== DASHBOARD ====================
+        async function loadDashboard() {
+            try {
+                const res = await fetch(`${API_BASE}/admin/thongke/tongquan`, { credentials: 'include' });
+                const data = await res.json();
+                document.getElementById('totalOrders').innerText = data.tong_don_hang;
+                document.getElementById('totalRevenue').innerText = formatCurrency(data.tong_doanh_thu);
+                document.getElementById('totalProducts').innerText = data.tong_san_pham;
+                document.getElementById('totalUsers').innerText = data.tong_nguoi_dung;
+                const revRes = await fetch(`${API_BASE}/admin/thongke/doanhthu`, { credentials: 'include' });
+                const revData = await revRes.json();
+                const ctx = document.getElementById('revenueChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: revData.map(item => item.ngay),
+                        datasets: [{ label: 'Doanh thu (VNĐ)', data: revData.map(item => item.doanh_thu), borderColor: '#fbbf24', tension: 0.1 }]
+                    },
+                    options: { responsive: true }
+                });
+            } catch (error) { console.error(error); }
+        }
+
+        // ==================== DANH MỤC ====================
+        async function loadCategories() {
+            try {
+                const res = await fetch(`${API_BASE}/danhmuc`);
+                categories = await res.json();
+                const tbody = document.getElementById('categoryTableBody');
+                let html = '';
+                categories.forEach(c => {
+                    html += `<tr><td>${c.MaDM}</td><td>${c.TenDanhMuc}</td><td class="actions"><button class="btn-icon edit" onclick="editCategory(${c.MaDM})"><i class="fas fa-edit"></i></button><button class="btn-icon delete" onclick="deleteCategory(${c.MaDM})"><i class="fas fa-trash"></i></button></td></tr>`;
+                });
+                tbody.innerHTML = html;
+                const catSelect = document.getElementById('productCategory');
+                catSelect.innerHTML = '<option value="">Chọn danh mục</option>';
+                categories.forEach(c => { catSelect.innerHTML += `<option value="${c.MaDM}">${c.TenDanhMuc}</option>`; });
+            } catch (error) {
+                document.getElementById('categoryTableBody').innerHTML = '<tr><td colspan="3" class="loading">Lỗi tải danh mục</td></tr>';
+            }
+        }
+
+        // ==================== SẢN PHẨM ====================
+        async function loadProducts() {
+            try {
+                const res = await fetch(`${API_BASE}/sanpham`);
+                allProducts = await res.json();
+                renderProducts(currentProductPage);
+            } catch (error) {
+                document.getElementById('productTableBody').innerHTML = '<tr><td colspan="7" class="loading">Lỗi tải sản phẩm</td></tr>';
+            }
+        }
+        function renderProducts(page) {
+            const tbody = document.getElementById('productTableBody');
+            const start = (page - 1) * itemsPerPage;
+            const paginated = allProducts.slice(start, start + itemsPerPage);
+            if (paginated.length === 0 && allProducts.length > 0) {
+                currentProductPage = Math.ceil(allProducts.length / itemsPerPage);
+                renderProducts(currentProductPage);
+                return;
+            }
+            if (paginated.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="loading">Không có sản phẩm</td></tr>';
+                return;
+            }
+            let html = '';
+            paginated.forEach(p => {
+                const catName = categories.find(c => c.MaDM == p.MaDanhMuc)?.TenDanhMuc || 'Không xác định';
+                html += `<tr>
+                            <td>${p.MaSP}</td>
+                            <td><div class="product-img">${p.HinhAnh ? `<img src="${p.HinhAnh}" width="50">` : '🍺'}</div></td>
+                            <td>${p.TenSanPham}</td>
+                            <td>${formatCurrency(p.GiaBan)}</td>
+                            <td>${p.SoLuongTon}</td>
+                            <td>${catName}</td>
+                            <td class="actions">
+                                <button class="btn-icon edit" onclick="editProduct(${p.MaSP})"><i class="fas fa-edit"></i></button>
+                                <button class="btn-icon delete" onclick="deleteProduct(${p.MaSP})"><i class="fas fa-trash"></i></button>
+                            </td>
+                         </tr>`;
+            });
+            tbody.innerHTML = html;
+            const totalPages = Math.ceil(allProducts.length / itemsPerPage);
+            const paginationDiv = document.getElementById('productPagination');
+            if (totalPages <= 1) { paginationDiv.innerHTML = ''; return; }
+            let pagHtml = '';
+            for (let i = 1; i <= totalPages; i++) {
+                pagHtml += `<button class="page-btn ${i === currentProductPage ? 'active' : ''}" onclick="goToProductPage(${i})">${i}</button>`;
+            }
+            paginationDiv.innerHTML = pagHtml;
+        }
+        window.goToProductPage = (page) => { currentProductPage = page; renderProducts(page); };
+
+        // CRUD sản phẩm
+        document.getElementById('addProductBtn').addEventListener('click', () => {
+            document.getElementById('productModalTitle').innerText = 'Thêm sản phẩm';
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            document.getElementById('productModal').classList.add('active');
+        });
+        document.getElementById('cancelProductModal').addEventListener('click', () => {
+            document.getElementById('productModal').classList.remove('active');
+        });
+        window.editProduct = async (id) => {
+            try {
+                const res = await fetch(`${API_BASE}/sanpham/${id}`);
+                const sp = await res.json();
+                document.getElementById('productId').value = sp.MaSP;
+                document.getElementById('productName').value = sp.TenSanPham;
+                document.getElementById('productPrice').value = sp.GiaBan;
+                document.getElementById('productStock').value = sp.SoLuongTon;
+                document.getElementById('productImage').value = sp.HinhAnh || '';
+                document.getElementById('productDesc').value = sp.MoTaChiTiet || '';
+                document.getElementById('productCategory').value = sp.MaDanhMuc || '';
+                document.getElementById('productModalTitle').innerText = 'Sửa sản phẩm';
+                document.getElementById('productModal').classList.add('active');
+            } catch (error) { alert('Lỗi tải sản phẩm'); }
+        };
+        window.deleteProduct = async (id) => {
+            if (!confirm('Xóa sản phẩm này?')) return;
+            try {
+                const res = await fetch(`${API_BASE}/admin/sanpham/${id}`, { method: 'DELETE', credentials: 'include' });
+                const data = await res.json();
+                if (res.ok) loadProducts();
+                else alert(data.error || 'Xóa thất bại');
+            } catch (error) { alert('Lỗi kết nối'); }
+        };
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('productId').value;
+            const isEdit = !!id;
+            const url = isEdit ? `${API_BASE}/admin/sanpham/${id}` : `${API_BASE}/admin/sanpham`;
+            const method = isEdit ? 'PUT' : 'POST';
+            const categoryValue = document.getElementById('productCategory').value;
+            const maDanhMuc = categoryValue ? parseInt(categoryValue) : null;
+            const data = {
+                TenSanPham: document.getElementById('productName').value,
+                GiaBan: parseFloat(document.getElementById('productPrice').value),
+                SoLuongTon: parseInt(document.getElementById('productStock').value),
+                HinhAnh: document.getElementById('productImage').value || null,
+                MoTaChiTiet: document.getElementById('productDesc').value || null,
+                MaDanhMuc: maDanhMuc
+            };
+            try {
+                const res = await fetch(url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) {
+                    document.getElementById('productModal').classList.remove('active');
+                    loadProducts();
+                } else {
+                    const err = await res.json();
+                    alert(err.error || 'Lưu thất bại');
+                }
+            } catch (error) { alert('Lỗi kết nối'); }
+        });
+
+        // ==================== DANH MỤC CRUD ====================
+        document.getElementById('addCategoryBtn').addEventListener('click', () => {
+            document.getElementById('categoryModalTitle').innerText = 'Thêm danh mục';
+            document.getElementById('categoryForm').reset();
+            document.getElementById('categoryId').value = '';
+            document.getElementById('categoryModal').classList.add('active');
+        });
+        document.getElementById('cancelCategoryModal').addEventListener('click', () => {
+            document.getElementById('categoryModal').classList.remove('active');
+        });
+        window.editCategory = (id) => {
+            const cat = categories.find(c => c.MaDM == id);
+            if (cat) {
+                document.getElementById('categoryId').value = cat.MaDM;
+                document.getElementById('categoryName').value = cat.TenDanhMuc;
+                document.getElementById('categoryModalTitle').innerText = 'Sửa danh mục';
+                document.getElementById('categoryModal').classList.add('active');
+            }
+        };
+        window.deleteCategory = async (id) => {
+            if (!confirm('Xóa danh mục này?')) return;
+            try {
+                const res = await fetch(`${API_BASE}/admin/danhmuc/${id}`, { method: 'DELETE', credentials: 'include' });
+                if (res.ok) { loadCategories(); loadProducts(); }
+                else { const err = await res.json(); alert(err.error || 'Xóa thất bại'); }
+            } catch (error) { alert('Lỗi kết nối'); }
+        };
+        document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('categoryId').value;
+            const isEdit = !!id;
+            const url = isEdit ? `${API_BASE}/admin/danhmuc/${id}` : `${API_BASE}/admin/danhmuc`;
+            const method = isEdit ? 'PUT' : 'POST';
+            const data = { TenDanhMuc: document.getElementById('categoryName').value };
+            try {
+                const res = await fetch(url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) {
+                    document.getElementById('categoryModal').classList.remove('active');
+                    loadCategories();
+                    loadProducts();
+                } else {
+                    const err = await res.json();
+                    alert(err.error || 'Lưu thất bại');
+                }
+            } catch (error) { alert('Lỗi kết nối'); }
+        });
+
+        // ==================== NGƯỜI DÙNG ====================
+        let allUsers = [];
+        async function loadUsers() {
+            try {
+                const res = await fetch(`${API_BASE}/admin/nguoidung`, { credentials: 'include' });
+                allUsers = await res.json();
+                const tbody = document.getElementById('userTableBody');
+                let html = '';
+                allUsers.forEach(u => {
+                    html += `<tr>
+                                <td>${u.MaND}</td>
+                                <td>${u.TenDangNhap}</td>
+                                <td>${u.HoTen}</td>
+                                <td>${u.Email || ''}</td>
+                                <td>${u.SoDienThoai || ''}</td>
+                                <td>${u.VaiTro}</td>
+                                <td>${u.ConHoatDong ? 'Hoạt động' : 'Khóa'}</td>
+                                <td class="actions"><button class="btn-icon edit" onclick="editUser(${u.MaND})"><i class="fas fa-edit"></i></button><button class="btn-icon delete" onclick="deleteUser(${u.MaND})"><i class="fas fa-trash"></i></button></td>
+                             </tr>`;
+                });
+                tbody.innerHTML = html;
+            } catch (error) { document.getElementById('userTableBody').innerHTML = '<tr><td colspan="8" class="loading">Lỗi tải người dùng</td></tr>'; }
+        }
+        window.editUser = (id) => {
+            const user = allUsers.find(u => u.MaND == id);
+            if (user) {
+                document.getElementById('userId').value = user.MaND;
+                document.getElementById('userUsername').value = user.TenDangNhap;
+                document.getElementById('userUsername').disabled = true;
+                document.getElementById('userFullname').value = user.HoTen;
+                document.getElementById('userEmail').value = user.Email || '';
+                document.getElementById('userPhone').value = user.SoDienThoai || '';
+                document.getElementById('userAddress').value = user.DiaChi || '';
+                document.getElementById('userRole').value = user.VaiTro;
+                document.getElementById('userStatus').value = user.ConHoatDong ? '1' : '0';
+                document.getElementById('userPassword').value = '';
+                document.getElementById('userPassword').required = false;
+                document.getElementById('userModalTitle').innerText = 'Sửa người dùng';
+                document.getElementById('userModal').classList.add('active');
+            }
+        };
+        window.deleteUser = async (id) => {
+            if (!confirm('Xóa người dùng này?')) return;
+            try {
+                const res = await fetch(`${API_BASE}/admin/nguoidung/${id}`, { method: 'DELETE', credentials: 'include' });
+                if (res.ok) loadUsers();
+                else { const err = await res.json(); alert(err.error || 'Xóa thất bại'); }
+            } catch (error) { alert('Lỗi kết nối'); }
+        };
+        document.getElementById('addUserBtn').addEventListener('click', () => {
+            document.getElementById('userModalTitle').innerText = 'Thêm người dùng';
+            document.getElementById('userForm').reset();
+            document.getElementById('userId').value = '';
+            document.getElementById('userUsername').disabled = false;
+            document.getElementById('userPassword').required = true;
+            document.getElementById('userModal').classList.add('active');
+        });
+        document.getElementById('cancelUserModal').addEventListener('click', () => {
+            document.getElementById('userModal').classList.remove('active');
+        });
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('userId').value;
+            const isEdit = !!id;
+            const url = isEdit ? `${API_BASE}/admin/nguoidung/${id}` : `${API_BASE}/admin/nguoidung`;
+            const method = isEdit ? 'PUT' : 'POST';
+            const data = {
+                TenDangNhap: document.getElementById('userUsername').value,
+                HoTen: document.getElementById('userFullname').value,
+                Email: document.getElementById('userEmail').value,
+                SoDienThoai: document.getElementById('userPhone').value,
+                DiaChi: document.getElementById('userAddress').value,
+                VaiTro: document.getElementById('userRole').value,
+                ConHoatDong: parseInt(document.getElementById('userStatus').value)
+            };
+            if (!isEdit) data.MatKhau = document.getElementById('userPassword').value;
+            else if (document.getElementById('userPassword').value) data.MatKhau = document.getElementById('userPassword').value;
+            try {
+                const res = await fetch(url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                if (res.ok) {
+                    document.getElementById('userModal').classList.remove('active');
+                    loadUsers();
+                } else {
+                    const err = await res.json();
+                    alert(err.error || 'Lưu thất bại');
+                }
+            } catch (error) { alert('Lỗi kết nối'); }
+        });
+
+        // ==================== ĐƠN HÀNG ====================
+        async function loadOrders() {
+            try {
+                const res = await fetch(`${API_BASE}/admin/donhang`, { credentials: 'include' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                const data = await res.json();
+                allOrders = data;
+                renderOrders();
+            } catch (error) {
+                console.error('Lỗi tải đơn hàng:', error);
+                document.getElementById('orderTableBody').innerHTML = `<tr><td colspan="7" class="loading">Lỗi tải đơn hàng: ${error.message}</td></tr>`;
+            }
+        }
+
+        function renderOrders() {
+            const filter = document.getElementById('orderStatusFilter').value;
+            const filtered = filter ? allOrders.filter(o => o.TrangThai === filter) : allOrders;
+            const tbody = document.getElementById('orderTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="loading">Không có đơn hàng</td></tr>';
+                return;
+            }
+            let html = '';
+            filtered.forEach(o => {
+                let statusClass = '';
+                if (o.TrangThai === 'Chờ xác nhận') statusClass = 'status-pending';
+                else if (o.TrangThai === 'Đã xác nhận') statusClass = 'status-confirmed';
+                else if (o.TrangThai === 'Đang giao') statusClass = 'status-shipping';
+                else if (o.TrangThai === 'Đã giao') statusClass = 'status-delivered';
+                else if (o.TrangThai === 'Đã hủy') statusClass = 'status-cancelled';
+                html += `<tr>
+                            <td>${o.MaDH}</td>
+                            <td>${formatDate(o.NgayDat)}</td>
+                            <td>${o.TenKhachHang || 'Khách lẻ'}</td>
+                            <td>${formatCurrency(o.TongTien)}</td>
+                            <td>${o.PhuongThucThanhToan}</td>
+                            <td><span class="status-badge ${statusClass}">${o.TrangThai}</span></td>
+                            <td class="actions">
+                                <button class="btn-icon view" onclick="viewOrderDetail(${o.MaDH})"><i class="fas fa-eye"></i></button>
+                                <button class="btn-icon update" onclick="updateOrderStatus(${o.MaDH})"><i class="fas fa-edit"></i> Cập nhật</button>
+                            </td>
+                         </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        window.updateOrderStatus = (id) => {
+            viewOrderDetail(id);
+        };
+
+        window.viewOrderDetail = async (id) => {
+            try {
+                console.log("Fetching detail for order ID:", id);
+                const res = await fetch(`${API_BASE}/admin/donhang/${id}`, { credentials: 'include' });
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                }
+                const details = await res.json();
+                console.log("Detail data:", details);
+
+                let html = '<table style="width:100%; margin-top:1rem;"><thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead><tbody>';
+                if (details.length === 0) {
+                    html += '<tr><td colspan="4">Không có chi tiết đơn hàng.</td></tr>';
+                } else {
+                    details.forEach(d => {
+                        const thanhTien = d.ThanhTien || (d.SoLuong * d.DonGia);
+                        html += `<tr>
+                                    <td>${d.TenSanPham}</td>
+                                    <td>${d.SoLuong}</td>
+                                    <td>${formatCurrency(d.DonGia)}</td>
+                                    <td>${formatCurrency(thanhTien)}</td>
+                                 </tr>`;
+                    });
+                }
+                html += '</tbody></table>';
+                document.getElementById('orderDetailContent').innerHTML = html;
+                document.getElementById('orderDetailId').innerText = id;
+
+                const order = allOrders.find(o => o.MaDH == id);
+                if (order && order.TrangThai) {
+                    document.getElementById('orderStatusUpdate').value = order.TrangThai;
+                } else {
+                    document.getElementById('orderStatusUpdate').value = 'Chờ xác nhận';
+                }
+
+                document.getElementById('orderDetailModal').classList.add('active');
+
+                const updateBtn = document.getElementById('updateOrderStatusBtn');
+                // Remove previous onclick to avoid multiple bindings
+                updateBtn.onclick = async () => {
+                    const newStatus = document.getElementById('orderStatusUpdate').value;
+                    if (!newStatus) return;
+                    try {
+                        const upRes = await fetch(`${API_BASE}/admin/donhang/${id}/trangthai`, {
+                            method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ TrangThai: newStatus })
+                        });
+                        if (upRes.ok) {
+                            document.getElementById('orderDetailModal').classList.remove('active');
+                            loadOrders();
+                            loadDashboard();
+                        } else {
+                            alert('Cập nhật thất bại');
+                        }
+                    } catch (error) {
+                        console.error(error);
+                        alert('Lỗi kết nối');
+                    }
+                };
+            } catch (error) {
+                console.error('Lỗi tải chi tiết đơn hàng:', error);
+                alert(`Lỗi tải chi tiết đơn hàng: ${error.message}`);
+            }
+        };
+
+        document.getElementById('cancelOrderModal').addEventListener('click', () => {
+            document.getElementById('orderDetailModal').classList.remove('active');
+        });
+        document.getElementById('orderStatusFilter').addEventListener('change', renderOrders);
+
+        // ==================== THỐNG KÊ ====================
+        async function loadReports() {
+            try {
+                const res = await fetch(`${API_BASE}/admin/thongke/tongquan`, { credentials: 'include' });
+                const data = await res.json();
+                document.getElementById('reportTotalOrders').innerText = data.tong_don_hang;
+                document.getElementById('reportTotalRevenue').innerText = formatCurrency(data.tong_doanh_thu);
+                const revRes = await fetch(`${API_BASE}/admin/thongke/doanhthu`, { credentials: 'include' });
+                const revData = await revRes.json();
+                const ctx = document.getElementById('reportChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: revData.map(item => item.ngay),
+                        datasets: [{ label: 'Doanh thu (VNĐ)', data: revData.map(item => item.doanh_thu), backgroundColor: '#0f172a' }]
+                    }
+                });
+            } catch (error) { console.error(error); }
+        }
+
+        // ==================== CÀI ĐẶT ====================
+        async function loadSettings() {
+            try {
+                const res = await fetch(`${API_BASE}/admin/settings`, { credentials: 'include' });
+                const data = await res.json();
+                document.getElementById('storeName').value = data.ten_cua_hang;
+                document.getElementById('storeEmail').value = data.email;
+                document.getElementById('storeHotline').value = data.hotline;
+                document.getElementById('storeAddress').value = data.dia_chi;
+            } catch (error) { console.error(error); }
+        }
+        document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+            const data = {
+                ten_cua_hang: document.getElementById('storeName').value,
+                email: document.getElementById('storeEmail').value,
+                hotline: document.getElementById('storeHotline').value,
+                dia_chi: document.getElementById('storeAddress').value
+            };
+            try {
+                await fetch(`${API_BASE}/admin/settings`, { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                alert('Cập nhật thành công!');
+            } catch (error) { alert('Lỗi cập nhật'); }
+        });
+
+        // ==================== TÌM KIẾM SẢN PHẨM TRONG ADMIN ====================
+        document.getElementById('productSearchBtn').addEventListener('click', async () => {
+            const keyword = document.getElementById('productSearch').value.trim();
+            if (!keyword) { loadProducts(); return; }
+            try {
+                const res = await fetch(`${API_BASE}/timkiem?q=${encodeURIComponent(keyword)}`);
+                allProducts = await res.json();
+                currentProductPage = 1;
+                renderProducts(1);
+            } catch (error) { alert('Lỗi tìm kiếm'); }
+        });
+
+        // ==================== KHỞI TẠO ====================
+        window.onload = async () => {
+            await checkAuth();
+            await loadCategories();
+            await loadProducts();
+            switchSection('dashboard');
+        };
+    </script>
+</body>
+</html>
